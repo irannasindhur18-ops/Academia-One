@@ -1,0 +1,6 @@
+{
+  "name": "Academia One",
+  "description": "Your College. Your Academics. One Place. Role-based college academic management platform for engineering students, class advisers, and subject faculty.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

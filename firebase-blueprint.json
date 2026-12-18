@@ -1,0 +1,509 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile linking a Firebase Auth UID to an Academia One role and assigned class.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["STUDENT", "CLASS_ADVISER", "SUBJECT_FACULTY"] },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "loginId": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordId": { "type": "string", "maxLength": 128 },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "employeeId": { "type": "string", "maxLength": 48 },
+        "srn": { "type": "string", "maxLength": 48 },
+        "department": { "type": "string", "maxLength": 120 },
+        "designation": { "type": "string", "maxLength": 80 },
+        "academicStatus": { "type": "string", "maxLength": 40 },
+        "guardianContact": { "type": "string", "maxLength": 64 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "fullName", "email", "loginId", "classId", "isActive", "createdAt", "updatedAt"]
+    },
+    "AccountClaim": {
+      "title": "AccountClaim",
+      "description": "One-time cryptographic activation token issued by a Class Adviser to bind a Student or Subject Faculty Firebase Auth account.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["STUDENT", "SUBJECT_FACULTY"] },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "loginId": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "adviserUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "claimed": { "type": "boolean" },
+        "claimedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "recordId", "role", "subjectId", "loginId", "fullName", "adviserUid", "claimed", "claimedByUid", "createdAt", "updatedAt"]
+    },
+    "AcademicClass": {
+      "title": "AcademicClass",
+      "description": "Engineering class managed by a single Class Adviser.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "semester": { "type": "integer" },
+        "section": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "academicYear": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "attendanceThreshold": { "type": "number" },
+        "adviserUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adviserName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "adviserEmail": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "department", "semester", "section", "academicYear", "attendanceThreshold", "adviserUid", "adviserName", "adviserEmail", "createdAt", "updatedAt"]
+    },
+    "ClassMember": {
+      "title": "ClassMember",
+      "description": "Master Gate membership record binding a Firebase Auth UID to a verified role within a class.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordId": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["CLASS_ADVISER", "STUDENT", "SUBJECT_FACULTY"] },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "srn": { "type": "string", "maxLength": 48 },
+        "isActive": { "type": "boolean" },
+        "claimId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "classId", "recordId", "role", "subjectId", "fullName", "srn", "isActive", "claimId", "createdAt", "updatedAt"]
+    },
+    "StudentRoster": {
+      "title": "StudentRoster",
+      "description": "Student academic profile enrolled in a specific class.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "srn": { "type": "string", "minLength": 3, "maxLength": 48 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "guardianContact": { "type": "string", "maxLength": 64 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "semester": { "type": "integer" },
+        "section": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "academicStatus": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "isActive": { "type": "boolean" },
+        "authUid": { "type": "string", "maxLength": 128 },
+        "claimed": { "type": "boolean" },
+        "claimId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "srn", "fullName", "email", "phone", "guardianContact", "department", "semester", "section", "academicStatus", "isActive", "authUid", "claimed", "claimId", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Course subject belonging to a class.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "credits": { "type": "integer" },
+        "semester": { "type": "integer" },
+        "facultyId": { "type": "string", "maxLength": 128 },
+        "facultyName": { "type": "string", "maxLength": 120 },
+        "facultyEmployeeId": { "type": "string", "maxLength": 48 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "code", "name", "credits", "semester", "facultyId", "facultyName", "facultyEmployeeId", "createdAt", "updatedAt"]
+    },
+    "FacultyRoster": {
+      "title": "FacultyRoster",
+      "description": "Subject faculty member bound strictly to one subject and one class.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "subjectName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "employeeId": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "designation": { "type": "string", "maxLength": 80 },
+        "department": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "isActive": { "type": "boolean" },
+        "authUid": { "type": "string", "maxLength": 128 },
+        "claimed": { "type": "boolean" },
+        "claimId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "subjectId", "subjectCode", "subjectName", "fullName", "email", "employeeId", "phone", "designation", "department", "isActive", "authUid", "claimed", "claimId", "createdAt", "updatedAt"]
+    },
+    "AttendanceSession": {
+      "title": "AttendanceSession",
+      "description": "Single class hour conducted for a subject.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "facultyUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "sessionSlot": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "topic": { "type": "string", "maxLength": 240 },
+        "presentCount": { "type": "integer" },
+        "totalCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "subjectId", "facultyUid", "sessionDate", "sessionSlot", "topic", "presentCount", "totalCount", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Attendance entry for one student in one session.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT"] },
+        "markedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "sessionId", "subjectId", "studentId", "studentUid", "status", "markedByUid", "createdAt", "updatedAt"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Internal or semester examination definition for a subject.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "facultyUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "assessmentType": { "type": "string", "enum": ["INTERNAL", "SEMESTER"] },
+        "semester": { "type": "integer" },
+        "maxMarks": { "type": "number" },
+        "entryDeadline": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "subjectId", "facultyUid", "title", "assessmentType", "semester", "maxMarks", "entryDeadline", "createdAt", "updatedAt"]
+    },
+    "MarkRecord": {
+      "title": "MarkRecord",
+      "description": "Recorded score for one student in one assessment.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "marksObtained": { "type": "number" },
+        "maxMarks": { "type": "number" },
+        "grade": { "type": "string", "maxLength": 8 },
+        "remarks": { "type": "string", "maxLength": 240 },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "assessmentId", "subjectId", "studentId", "studentUid", "marksObtained", "maxMarks", "grade", "remarks", "recordedByUid", "createdAt", "updatedAt"]
+    },
+    "TimetableEntry": {
+      "title": "TimetableEntry",
+      "description": "Lecture, laboratory, or examination timetable slot.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "maxLength": 128 },
+        "subjectCode": { "type": "string", "maxLength": 24 },
+        "subjectName": { "type": "string", "maxLength": 120 },
+        "facultyName": { "type": "string", "maxLength": 120 },
+        "entryType": { "type": "string", "enum": ["LECTURE", "LAB", "EXAM"] },
+        "dayOfWeek": { "type": "string", "maxLength": 20 },
+        "examDate": { "type": "string", "maxLength": 20 },
+        "startTime": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "endTime": { "type": "string", "minLength": 3, "maxLength": 20 },
+        "room": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "subjectId", "subjectCode", "subjectName", "facultyName", "entryType", "dayOfWeek", "examDate", "startTime", "endTime", "room", "notes", "createdAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Uploaded PDF, notes, question paper, syllabus, or reference for a subject.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "subjectName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "uploadedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uploadedByName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["PDF", "NOTES", "QUESTION_PAPER", "SYLLABUS", "REFERENCE"] },
+        "description": { "type": "string", "maxLength": 600 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "fileId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fileSize": { "type": "integer" },
+        "mimeType": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "subjectId", "subjectCode", "subjectName", "uploadedByUid", "uploadedByName", "title", "category", "description", "fileName", "fileId", "fileSize", "mimeType", "createdAt", "updatedAt"]
+    },
+    "LeaveApplication": {
+      "title": "LeaveApplication",
+      "description": "Student leave request reviewed exclusively by the Class Adviser.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "studentSrn": { "type": "string", "minLength": 3, "maxLength": 48 },
+        "startDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "endDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "documentName": { "type": "string", "maxLength": 240 },
+        "documentFileId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "adviserRemarks": { "type": "string", "maxLength": 600 },
+        "reviewedByName": { "type": "string", "maxLength": 120 },
+        "reviewedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "studentId", "studentUid", "studentName", "studentSrn", "startDate", "endDate", "reason", "documentName", "documentFileId", "status", "adviserRemarks", "reviewedByName", "reviewedAt", "createdAt", "updatedAt"]
+    },
+    "FeeRecord": {
+      "title": "FeeRecord",
+      "description": "Semester fee obligation managed by the Class Adviser; inaccessible to Subject Faculty.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "studentSrn": { "type": "string", "minLength": 3, "maxLength": 48 },
+        "semester": { "type": "integer" },
+        "academicYear": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "feeTitle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "totalPayable": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 20 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "studentId", "studentUid", "studentName", "studentSrn", "semester", "academicYear", "feeTitle", "totalPayable", "dueDate", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "FeePayment": {
+      "title": "FeePayment",
+      "description": "Verified fee payment and receipt reference; inaccessible to Subject Faculty.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "feeRecordId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "maxLength": 128 },
+        "amountPaid": { "type": "number" },
+        "paymentDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "paymentMethod": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "transactionRef": { "type": "string", "maxLength": 100 },
+        "receiptName": { "type": "string", "maxLength": 240 },
+        "receiptFileId": { "type": "string", "maxLength": 128 },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "feeRecordId", "studentId", "studentUid", "amountPaid", "paymentDate", "paymentMethod", "transactionRef", "receiptName", "receiptFileId", "recordedByUid", "createdAt"]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Coursework assignment published by Subject Faculty.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "subjectName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "facultyUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "facultyName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "instructions": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "dueDate": { "type": "string", "minLength": 10, "maxLength": 32 },
+        "attachmentName": { "type": "string", "maxLength": 240 },
+        "attachmentFileId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "subjectId", "subjectCode", "subjectName", "facultyUid", "facultyName", "title", "instructions", "dueDate", "attachmentName", "attachmentFileId", "createdAt", "updatedAt"]
+    },
+    "AssignmentSubmission": {
+      "title": "AssignmentSubmission",
+      "description": "Student submission for a published subject assignment.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assignmentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "studentSrn": { "type": "string", "minLength": 3, "maxLength": 48 },
+        "submissionText": { "type": "string", "maxLength": 3000 },
+        "fileName": { "type": "string", "maxLength": 240 },
+        "fileId": { "type": "string", "maxLength": 128 },
+        "facultyRemarks": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "assignmentId", "subjectId", "studentId", "studentUid", "studentName", "studentSrn", "submissionText", "fileName", "fileId", "facultyRemarks", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Class academic announcement or alert.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["ANNOUNCEMENT", "EXAM", "ASSIGNMENT", "TIMETABLE", "ATTENDANCE", "GENERAL"] },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdByRole": { "type": "string", "enum": ["CLASS_ADVISER", "SUBJECT_FACULTY"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "category", "title", "message", "createdByUid", "createdByName", "createdByRole", "createdAt"]
+    },
+    "CalendarEvent": {
+      "title": "CalendarEvent",
+      "description": "Academic calendar milestone maintained by the Class Adviser.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "eventDate": { "type": "string", "minLength": 10, "maxLength": 10 },
+        "eventType": { "type": "string", "minLength": 2, "maxLength": 48 },
+        "description": { "type": "string", "maxLength": 500 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "title", "eventDate", "eventType", "description", "createdByUid", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only class activity log.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorRole": { "type": "string", "enum": ["STUDENT", "CLASS_ADVISER", "SUBJECT_FACULTY"] },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "entityType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "actorUid", "actorRole", "action", "entityType", "entityId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile keyed by Firebase Auth UID."
+    },
+    "/account_claims/{claimId}": {
+      "schema": { "$ref": "#/entities/AccountClaim" },
+      "description": "One-time hashed claim records issued by Class Advisers for Student and Faculty onboarding."
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/AcademicClass" },
+      "description": "Engineering class document acting as the Master Gate for all class subcollections."
+    },
+    "/classes/{classId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/ClassMember" },
+      "description": "Verified role and active status membership documents keyed by Auth UID."
+    },
+    "/classes/{classId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentRoster" },
+      "description": "Student roster records enrolled in a class."
+    },
+    "/classes/{classId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Subjects configured for a class."
+    },
+    "/classes/{classId}/faculty/{facultyId}": {
+      "schema": { "$ref": "#/entities/FacultyRoster" },
+      "description": "Subject faculty records bound strictly to one subject and one class."
+    },
+    "/classes/{classId}/attendance_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AttendanceSession" },
+      "description": "Class attendance sessions recorded per subject."
+    },
+    "/classes/{classId}/attendance_records/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Individual student attendance records per session."
+    },
+    "/classes/{classId}/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/Assessment" },
+      "description": "Internal and semester exam assessments."
+    },
+    "/classes/{classId}/marks/{markId}": {
+      "schema": { "$ref": "#/entities/MarkRecord" },
+      "description": "Student marks per assessment."
+    },
+    "/classes/{classId}/timetable_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/TimetableEntry" },
+      "description": "Lecture, lab, and exam schedule slots."
+    },
+    "/classes/{classId}/study_materials/{materialId}": {
+      "schema": { "$ref": "#/entities/StudyMaterial" },
+      "description": "Subject study materials metadata."
+    },
+    "/classes/{classId}/leave_applications/{leaveId}": {
+      "schema": { "$ref": "#/entities/LeaveApplication" },
+      "description": "Student leave requests and adviser decisions."
+    },
+    "/classes/{classId}/fee_records/{feeId}": {
+      "schema": { "$ref": "#/entities/FeeRecord" },
+      "description": "Student fee obligations (restricted to student owner and class adviser)."
+    },
+    "/classes/{classId}/fee_payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/FeePayment" },
+      "description": "Student fee payment history and receipt metadata."
+    },
+    "/classes/{classId}/assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/Assignment" },
+      "description": "Subject assignments published by faculty."
+    },
+    "/classes/{classId}/assignment_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/AssignmentSubmission" },
+      "description": "Student submissions and faculty evaluation remarks."
+    },
+    "/classes/{classId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Class notifications and announcements."
+    },
+    "/classes/{classId}/calendar_events/{eventId}": {
+      "schema": { "$ref": "#/entities/CalendarEvent" },
+      "description": "Academic calendar events."
+    },
+    "/classes/{classId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only class audit logs."
+    }
+  }
+}
