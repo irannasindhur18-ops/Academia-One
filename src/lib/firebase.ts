@@ -40,12 +40,22 @@ export function isPasswordAuthUser(fbUser: FirebaseUser | null): boolean {
   return Boolean(fbUser?.providerData.some((p) => p.providerId === 'password'));
 }
 
+export function getCurrentAuthDomain(): string {
+  return typeof window !== 'undefined' ? window.location.hostname : '';
+}
+
 export function formatFirebaseAuthError(err: unknown): string {
   const code =
     typeof err === 'object' && err !== null && 'code' in err
       ? String((err as { code?: unknown }).code ?? '')
       : '';
   switch (code) {
+    case 'auth/unauthorized-domain': {
+      const host = getCurrentAuthDomain();
+      return host
+        ? `Google Sign-In is not authorized for "${host}". Add "${host}" in Firebase Console → Authentication → Settings → Authorized domains, or sign in with your SRN / Email & Password.`
+        : 'Google Sign-In is not authorized for this domain. Add this domain under Firebase Console → Authentication → Settings → Authorized domains, or sign in with your SRN / Email & Password.';
+    }
     case 'auth/operation-not-allowed':
       return 'Email/Password sign-in is not enabled in Firebase Authentication yet. Enable it in Firebase Console → Authentication → Sign-in method → Email/Password.';
     case 'auth/invalid-credential':

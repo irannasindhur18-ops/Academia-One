@@ -52,7 +52,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AuthProvider>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
           <Routes>
             <Route path="/" element={<PortalGateway />} />
             <Route path="/login/student" element={<RoleLoginPage role="STUDENT" />} />

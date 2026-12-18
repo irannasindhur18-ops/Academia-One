@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const ACADEMIA_LOGO_SRC =
-  '/assets/aistudio/file_0000000043208211ba26ac2545693e86_2_108aa8b7.jpg';
+  `${import.meta.env.BASE_URL}assets/aistudio/file_0000000043208211ba26ac2545693e86_2_108aa8b7.jpg`;
 
 export function AcademiaLogoBadge({
   size = 'md',

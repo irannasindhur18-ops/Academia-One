@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { FIREBASE_PROJECT_ID } from '../lib/firebase';
+import { FIREBASE_PROJECT_ID, getCurrentAuthDomain } from '../lib/firebase';
 import { ErrorBanner } from '../components/ui/Primitives';
 import { AcademiaLogoBadge, PlatformBrandLockup } from '../components/SapthagiriLogo';
 
@@ -106,6 +106,10 @@ export function AdviserSetupPage() {
   const needsEmailProviderNotice = Boolean(
     error && error.includes('Email/Password sign-in is not enabled'),
   );
+  const needsAuthorizedDomainNotice = Boolean(
+    error && (error.includes('Authorized domains') || error.includes('unauthorized-domain')),
+  );
+  const currentHost = getCurrentAuthDomain();
 
   return (
     <div className="min-h-screen bg-[#FAFAFA] flex flex-col">
@@ -166,6 +170,30 @@ export function AdviserSetupPage() {
                   className="inline-block font-medium text-zinc-950 underline underline-offset-2"
                 >
                   Open Firebase Authentication Providers →
+                </a>
+              </div>
+            )}
+            {needsAuthorizedDomainNotice && (
+              <div className="bg-zinc-50 border border-zinc-200 rounded-lg p-3.5 text-xs text-zinc-700 space-y-2">
+                <div className="font-semibold text-zinc-950">
+                  Authorize This Domain for Google Sign-In
+                </div>
+                <p>
+                  In Firebase Console, open <strong>Authentication → Settings → Authorized domains</strong>,
+                  click <strong>Add domain</strong>, and add:
+                </p>
+                {currentHost && (
+                  <div className="px-2.5 py-1.5 bg-white border border-zinc-200 rounded font-mono text-[11px] text-zinc-950 select-all break-all">
+                    {currentHost}
+                  </div>
+                )}
+                <a
+                  href={`https://console.firebase.google.com/project/${FIREBASE_PROJECT_ID}/authentication/settings`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-block font-medium text-zinc-950 underline underline-offset-2"
+                >
+                  Open Firebase Authorized Domains →
                 </a>
               </div>
             )}
