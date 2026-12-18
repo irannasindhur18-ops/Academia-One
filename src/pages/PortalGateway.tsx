@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, GraduationCap, ShieldCheck, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { SapthagiriLogo, PlatformBrandLockup } from '../components/SapthagiriLogo';
+import { AcademiaLogoBadge, PlatformBrandLockup } from '../components/SapthagiriLogo';
 
 export function PortalGateway() {
   const { user, authReady } = useAuth();
@@ -21,7 +21,7 @@ export function PortalGateway() {
       <header className="bg-white border-b border-zinc-200 sticky top-0 z-20">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
           <Link to="/" className="shrink-0">
-            <PlatformBrandLockup idPrefix="gw-nav" />
+            <PlatformBrandLockup />
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-600">
@@ -59,20 +59,20 @@ export function PortalGateway() {
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-14 sm:py-20">
         {/* Hero */}
-        <section className="max-w-3xl">
-          <div className="mb-4">
-            <SapthagiriLogo size="md" variant="navy-badge" idPrefix="gw-hero" />
+        <section className="max-w-4xl flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8">
+          <AcademiaLogoBadge size="lg" className="shadow-md" />
+          <div className="max-w-2xl">
+            <div className="text-xs font-medium text-zinc-500">
+              Academia One · Sapthagiri NPS University · Role-Isolated Academic Platform
+            </div>
+            <h1 className="mt-2.5 text-4xl sm:text-5xl font-bold tracking-tight text-zinc-950 leading-[1.12]">
+              Your College. Your Academics. One Place.
+            </h1>
+            <p className="mt-4 text-base text-zinc-600 leading-relaxed">
+              Academia One unifies attendance tracking, internal and semester assessments, study materials,
+              timetables, leave workflows, fee ledgers, and assignments under three strictly separated academic roles.
+            </p>
           </div>
-          <div className="text-xs font-medium text-zinc-500">
-            Academia One · Sapthagiri NPS University · Role-Isolated Academic Platform
-          </div>
-          <h1 className="mt-3 text-4xl sm:text-5xl font-bold tracking-tight text-zinc-950 leading-[1.12]">
-            Your College. Your Academics. One Place.
-          </h1>
-          <p className="mt-4 text-base text-zinc-600 leading-relaxed max-w-2xl">
-            Academia One unifies attendance tracking, internal and semester assessments, study materials,
-            timetables, leave workflows, fee ledgers, and assignments under three strictly separated academic roles.
-          </p>
         </section>
 
         {/* Class Adviser Onboarding Banner */}

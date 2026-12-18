@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle2, Eye, EyeOff, LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { FIREBASE_PROJECT_ID } from '../lib/firebase';
 import { ErrorBanner } from '../components/ui/Primitives';
-import { PlatformBrandLockup } from '../components/SapthagiriLogo';
+import { AcademiaLogoBadge, PlatformBrandLockup } from '../components/SapthagiriLogo';
 
 export function AdviserSetupPage() {
   const navigate = useNavigate();
@@ -112,7 +112,7 @@ export function AdviserSetupPage() {
       <header className="bg-white border-b border-zinc-200">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="shrink-0">
-            <PlatformBrandLockup idPrefix="setup-nav" />
+            <PlatformBrandLockup />
           </Link>
           <Link to="/login/adviser" className="text-xs font-medium text-zinc-600 hover:text-zinc-950">
             Already registered? Adviser Login
@@ -130,6 +130,17 @@ export function AdviserSetupPage() {
         </Link>
 
         <div className="bg-white border border-zinc-200 rounded-xl p-6 sm:p-8">
+          <div className="mb-5 pb-5 border-b border-zinc-100 flex items-center gap-4">
+            <AcademiaLogoBadge size="md" />
+            <div className="min-w-0">
+              <div className="text-base font-bold tracking-tight text-zinc-950 font-display">
+                Academia One
+              </div>
+              <div className="text-xs font-medium text-zinc-500 truncate">
+                Sapthagiri NPS University
+              </div>
+            </div>
+          </div>
           <h1 className="text-2xl font-bold tracking-tight text-zinc-950">
             Class Adviser & Class Registration
           </h1>

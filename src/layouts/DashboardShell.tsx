@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Bell, KeyRound, LogOut, Menu, Search, User, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import type { NotificationItem } from '../types/academic';
-import { SapthagiriLogo, SapthagiriCrest } from '../components/SapthagiriLogo';
+import { ACADEMIA_LOGO_SRC, AcademiaLogoBadge } from '../components/SapthagiriLogo';
 import { ErrorBanner, Modal, SuccessBanner } from '../components/ui/Primitives';
 
 export interface NavItem {
@@ -78,12 +78,19 @@ export function DashboardShell({
   const sidebarContent = (
     <div className="flex flex-col h-full bg-white border-r border-zinc-200">
       <div className="px-4 py-4 border-b border-zinc-200">
-        <div className="text-base font-bold tracking-tight text-zinc-950 font-display">
+        <div className="bg-[#040B1D] border border-[#162442] rounded-xl px-3 py-2.5 flex items-center justify-center shadow-xs">
+          <img
+            src={ACADEMIA_LOGO_SRC}
+            alt="Academia One"
+            referrerPolicy="no-referrer"
+            className="h-20 w-auto object-contain"
+          />
+        </div>
+        <div className="mt-3 text-sm font-bold tracking-tight text-zinc-950 font-display">
           Academia One
         </div>
-        <div className="mt-0.5 text-xs text-zinc-500 truncate">{roleTitle}</div>
-        <div className="mt-3">
-          <SapthagiriLogo size="sm" variant="navy-badge" idPrefix="sidebar" />
+        <div className="mt-0.5 text-[11px] font-medium text-zinc-500 truncate">
+          Sapthagiri NPS University · {roleTitle}
         </div>
       </div>
 
@@ -156,8 +163,8 @@ export function DashboardShell({
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 text-sm min-w-0">
-              <span className="inline-flex lg:hidden items-center gap-1.5 font-display font-bold text-zinc-950 whitespace-nowrap">
-                <SapthagiriCrest className="h-5 w-auto shrink-0" idPrefix="mob-hdr" />
+              <span className="inline-flex lg:hidden items-center gap-2 font-display font-bold text-zinc-950 whitespace-nowrap">
+                <AcademiaLogoBadge size="xs" />
                 <span>Academia One</span>
               </span>
               <span className="text-zinc-300 lg:hidden">/</span>

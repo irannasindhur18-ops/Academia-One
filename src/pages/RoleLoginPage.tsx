@@ -5,7 +5,7 @@ import type { UserRole } from '../types/academic';
 import { useAuth } from '../context/AuthContext';
 import { FIREBASE_PROJECT_ID } from '../lib/firebase';
 import { ErrorBanner, InfoBanner } from '../components/ui/Primitives';
-import { SapthagiriLogo, PlatformBrandLockup } from '../components/SapthagiriLogo';
+import { AcademiaLogoBadge, PlatformBrandLockup } from '../components/SapthagiriLogo';
 
 const ROLE_CONFIG: Record<
   UserRole,
@@ -176,7 +176,7 @@ export function RoleLoginPage({ role }: { role: UserRole }) {
       <header className="bg-white border-b border-zinc-200">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="shrink-0">
-            <PlatformBrandLockup idPrefix="login-nav" />
+            <PlatformBrandLockup />
           </Link>
           <div className="flex items-center gap-4 sm:gap-5 text-xs font-medium text-zinc-600">
             <Link
@@ -212,11 +212,16 @@ export function RoleLoginPage({ role }: { role: UserRole }) {
           </Link>
 
           <div className="bg-white border border-zinc-200 rounded-xl p-7 sm:p-8">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <SapthagiriLogo size="sm" variant="navy-badge" idPrefix="login-card" />
-              <span className="text-sm font-bold tracking-tight text-zinc-950 font-display">
-                Academia One
-              </span>
+            <div className="mb-5 pb-5 border-b border-zinc-100 flex items-center gap-4">
+              <AcademiaLogoBadge size="md" />
+              <div className="min-w-0">
+                <div className="text-base font-bold tracking-tight text-zinc-950 font-display">
+                  Academia One
+                </div>
+                <div className="text-xs font-medium text-zinc-500 truncate">
+                  Sapthagiri NPS University
+                </div>
+              </div>
             </div>
             <div className="flex items-center gap-2 text-xs font-medium text-zinc-500">
               <Lock className="w-3.5 h-3.5" />
