@@ -105,6 +105,32 @@ export async function computeClaimHash(
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+export async function computeAdviserSecretHash(secretKey: string): Promise<string> {
+  const normalized = `ACADEMIA_ONE_ADVISER_SECRET:${secretKey.trim()}`;
+  const data = new TextEncoder().encode(normalized);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export function isFirestorePermissionDenied(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err ?? '');
+  return (
+    msg.includes('Missing or insufficient permissions') ||
+    msg.includes('permission-denied') ||
+    msg.includes('PERMISSION_DENIED')
+  );
+}
+
+export async function isAdviserSecretConfigured(): Promise<boolean> {
+  const statusPath = 'system_config/adviser_status';
+  try {
+    const snap = await getDoc(doc(db, 'system_config', 'adviser_status'));
+    return snap.exists() && snap.data()?.isConfigured === true;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, statusPath);
+  }
+}
+
 function tsToIso(value: unknown): string {
   if (value instanceof Timestamp) {
     return value.toDate().toISOString();
@@ -279,6 +305,7 @@ export async function loadUserProfile(uid: string): Promise<AuthUser | null> {
 }
 
 export interface RegisterAdviserInput {
+  secretKey: string;
   fullName: string;
   email: string;
   phone: string;
@@ -300,10 +327,21 @@ export async function registerClassAdviserAccount(
   const existingUser = await loadUserProfile(uid);
   if (existingUser) {
     throw new Error(
-      `This Google account is already registered as ${existingUser.role.replace('_', ' ')}. Please sign in through the corresponding portal.`,
+      `This account is already registered as ${existingUser.role.replace('_', ' ')}. Please sign in through the corresponding portal.`,
     );
   }
 
+  const secretKey = input.secretKey.trim();
+  if (!secretKey) {
+    throw new Error('Class Adviser Secret Key is required.');
+  }
+
+  const configured = await isAdviserSecretConfigured();
+  if (!configured && secretKey.length < 6) {
+    throw new Error('Initial setup requires a Class Adviser Secret Key of at least 6 characters.');
+  }
+
+  const keyHash = await computeAdviserSecretHash(secretKey);
   const email = verifiedEmail.trim().toLowerCase();
   const fullName = input.fullName.trim();
   const department = input.department.trim();
@@ -328,6 +366,28 @@ export async function registerClassAdviserAccount(
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+
+  batch.set(doc(db, 'adviser_registrations', classId), {
+    classId,
+    adviserUid: uid,
+    keyHash,
+    createdAt: serverTimestamp(),
+  });
+
+  if (!configured) {
+    batch.set(doc(db, 'system_config', 'adviser_security'), {
+      keyHash,
+      previousKeyHash: '',
+      updatedByUid: uid,
+      updatedByClassId: classId,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    batch.set(doc(db, 'system_config', 'adviser_status'), {
+      isConfigured: true,
+      updatedAt: serverTimestamp(),
+    });
+  }
 
   batch.set(classDoc(classId, 'members', uid), {
     uid,

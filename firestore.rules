@@ -59,6 +59,18 @@ service cloud.firestore {
       return /databases/$(database)/documents/classes/$(classId);
     }
 
+    function adviserSecurityPath() {
+      return /databases/$(database)/documents/system_config/adviser_security;
+    }
+
+    function adviserStatusPath() {
+      return /databases/$(database)/documents/system_config/adviser_status;
+    }
+
+    function adviserRegPath(classId) {
+      return /databases/$(database)/documents/adviser_registrations/$(classId);
+    }
+
     function hasMember(classId) {
       return isSignedIn() && exists(memberPath(classId, request.auth.uid));
     }
@@ -169,6 +181,39 @@ service cloud.firestore {
         && isValidOptStr(data.adviserEmail, 160)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    function isValidAdviserSecurity(data) {
+      return data.keys().hasAll([
+          'keyHash', 'previousKeyHash', 'updatedByUid', 'updatedByClassId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'keyHash', 'previousKeyHash', 'updatedByUid', 'updatedByClassId',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.keyHash)
+        && isValidOptStr(data.previousKeyHash, 128)
+        && isValidId(data.updatedByUid)
+        && isValidId(data.updatedByClassId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdviserStatus(data) {
+      return data.keys().hasAll(['isConfigured', 'updatedAt'])
+        && data.keys().hasOnly(['isConfigured', 'updatedAt'])
+        && data.isConfigured == true
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdviserRegistration(data, classId) {
+      return data.keys().hasAll(['classId', 'adviserUid', 'keyHash', 'createdAt'])
+        && data.keys().hasOnly(['classId', 'adviserUid', 'keyHash', 'createdAt'])
+        && data.classId == classId
+        && isValidId(data.adviserUid)
+        && isValidId(data.keyHash)
+        && data.createdAt is timestamp;
     }
 
     function isValidClassMember(data, classId, memberUid) {
@@ -677,6 +722,70 @@ service cloud.firestore {
     }
 
     // =========================================================================
+    // 2B. INSTITUTIONAL ADVISER SECRET KEY CONFIG & PROOFS
+    // =========================================================================
+    match /system_config/adviser_security {
+      allow get, list: if false;
+
+      allow create: if isVerified()
+        && !exists(adviserSecurityPath())
+        && isValidAdviserSecurity(incoming())
+        && incoming().updatedByUid == request.auth.uid
+        && incoming().previousKeyHash == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(adviserStatusPath())
+        && (
+          isClassAdviser(incoming().updatedByClassId)
+          || (
+            existsAfter(adviserRegPath(incoming().updatedByClassId))
+            && getAfter(adviserRegPath(incoming().updatedByClassId)).data.adviserUid == request.auth.uid
+            && getAfter(adviserRegPath(incoming().updatedByClassId)).data.keyHash == incoming().keyHash
+          )
+        );
+
+      allow update, delete: if false;
+    }
+
+    match /system_config/adviser_status {
+      allow get: if isVerified();
+      allow list: if false;
+
+      allow create: if isVerified()
+        && !exists(adviserStatusPath())
+        && isValidAdviserStatus(incoming())
+        && incoming().updatedAt == request.time
+        && existsAfter(adviserSecurityPath());
+
+      allow update, delete: if false;
+    }
+
+    match /adviser_registrations/{classId} {
+      allow get, list: if false;
+
+      allow create: if isVerified()
+        && isValidId(classId)
+        && isValidAdviserRegistration(incoming(), classId)
+        && incoming().adviserUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && existsAfter(classPath(classId))
+        && getAfter(classPath(classId)).data.adviserUid == request.auth.uid
+        && (
+          (
+            !exists(adviserSecurityPath())
+            && existsAfter(adviserSecurityPath())
+            && getAfter(adviserSecurityPath()).data.keyHash == incoming().keyHash
+          )
+          || (
+            exists(adviserSecurityPath())
+            && incoming().keyHash == get(adviserSecurityPath()).data.keyHash
+          )
+        );
+
+      allow update, delete: if false;
+    }
+
+    // =========================================================================
     // 3. ACADEMIC CLASSES (/classes/{classId}) — MASTER GATE ROOT
     // =========================================================================
     match /classes/{classId} {
@@ -690,7 +799,9 @@ service cloud.firestore {
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time
         && existsAfter(memberPath(classId, request.auth.uid))
-        && getAfter(memberPath(classId, request.auth.uid)).data.role == 'CLASS_ADVISER';
+        && getAfter(memberPath(classId, request.auth.uid)).data.role == 'CLASS_ADVISER'
+        && existsAfter(adviserRegPath(classId))
+        && getAfter(adviserRegPath(classId)).data.adviserUid == request.auth.uid;
 
       allow update: if isVerified()
         && isClassAdviser(classId)

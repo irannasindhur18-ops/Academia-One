@@ -60,6 +60,7 @@ export function RoleLoginPage({ role }: { role: UserRole }) {
     signInWithCredentials,
     activateAccountWithPassword,
     signInForRole,
+    logout,
     sessionNotice,
     clearSessionNotice,
   } = useAuth();
@@ -151,8 +152,10 @@ export function RoleLoginPage({ role }: { role: UserRole }) {
       if (result.status === 'authenticated') {
         navigate(cfg.dashboardPath, { replace: true });
       } else if (role === 'CLASS_ADVISER') {
+        const attemptedEmail = result.firebaseUser.email || 'this Google account';
+        await logout();
         setInfo(
-          `Signed in as ${result.firebaseUser.email || 'Google user'}, but no Class Adviser profile is registered yet. Use Register New Class Adviser below.`,
+          `No Class Adviser profile is registered for ${attemptedEmail}. Click "Register New Class Adviser & Class" below and enter the Class Adviser Secret Key to create one.`,
         );
       } else {
         setInfo(

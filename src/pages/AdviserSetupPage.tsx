@@ -1,14 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, Eye, EyeOff, LogIn } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Eye, EyeOff, KeyRound, LogIn } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { FIREBASE_PROJECT_ID, getCurrentAuthDomain } from '../lib/firebase';
+import {
+  isAdviserSecretConfigured,
+  isFirestorePermissionDenied,
+} from '../services/firestoreService';
 import { ErrorBanner } from '../components/ui/Primitives';
 import { AcademiaLogoBadge, PlatformBrandLockup } from '../components/SapthagiriLogo';
 
 export function AdviserSetupPage() {
   const navigate = useNavigate();
   const { firebaseUser, user, connectGoogle, setupAdviser, setupAdviserWithPassword } = useAuth();
+
+  const secretInputRef = useRef<HTMLInputElement | null>(null);
+  const [secretKey, setSecretKey] = useState('');
+  const [showSecretKey, setShowSecretKey] = useState(false);
+  const [secretConfigured, setSecretConfigured] = useState<boolean | null>(null);
 
   const [authMethod, setAuthMethod] = useState<'password' | 'google'>('password');
   const [email, setEmail] = useState('');
@@ -38,6 +47,29 @@ export function AdviserSetupPage() {
   }, [authMethod, firebaseUser, fullName]);
 
   useEffect(() => {
+    if (!firebaseUser) {
+      setSecretConfigured(null);
+      return;
+    }
+    const hasVerifiedAuth =
+      firebaseUser.emailVerified ||
+      firebaseUser.providerData.some((p) => p.providerId === 'password');
+    if (!hasVerifiedAuth) return;
+
+    let cancelled = false;
+    isAdviserSecretConfigured()
+      .then((configured) => {
+        if (!cancelled) setSecretConfigured(configured);
+      })
+      .catch(() => {
+        if (!cancelled) setSecretConfigured(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [firebaseUser]);
+
+  useEffect(() => {
     if (user?.role === 'CLASS_ADVISER') {
       navigate('/adviser', { replace: true });
     }
@@ -45,6 +77,16 @@ export function AdviserSetupPage() {
 
   async function handleConnectGoogle() {
     setError(null);
+    if (!secretKey.trim()) {
+      setError('Please enter the Class Adviser Secret Key before connecting your Google account.');
+      secretInputRef.current?.focus();
+      return;
+    }
+    if (secretConfigured === false && secretKey.trim().length < 6) {
+      setError('Initial setup requires a Class Adviser Secret Key of at least 6 characters.');
+      secretInputRef.current?.focus();
+      return;
+    }
     try {
       const fbUser = await connectGoogle();
       if (fbUser.displayName && !fullName) {
@@ -58,6 +100,16 @@ export function AdviserSetupPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    if (!secretKey.trim()) {
+      setError('Please enter the Class Adviser Secret Key to register a Class Adviser account.');
+      return;
+    }
+
+    if (secretConfigured === false && secretKey.trim().length < 6) {
+      setError('Initial setup requires a Class Adviser Secret Key of at least 6 characters.');
+      return;
+    }
 
     if (authMethod === 'password') {
       if (!email.trim()) {
@@ -77,10 +129,11 @@ export function AdviserSetupPage() {
     setSubmitting(true);
     try {
       const payload = {
+        secretKey: secretKey.trim(),
         fullName,
         email: authMethod === 'password' ? email.trim().toLowerCase() : firebaseUser?.email || '',
-        employeeId,
         phone,
+        employeeId,
         department,
         designation,
         className,
@@ -97,7 +150,13 @@ export function AdviserSetupPage() {
       }
       navigate('/adviser', { replace: true });
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Unable to complete registration.');
+      if (isFirestorePermissionDenied(err)) {
+        setError(
+          'Invalid Class Adviser Secret Key. Please enter the correct institutional secret key.',
+        );
+      } else {
+        setError(err instanceof Error ? err.message : 'Unable to complete registration.');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -197,6 +256,39 @@ export function AdviserSetupPage() {
                 </a>
               </div>
             )}
+
+            {/* Step 0: Class Adviser Secret Key */}
+            <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 sm:p-5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-zinc-950">
+                <KeyRound className="w-4 h-4 text-zinc-700" />
+                <span>Class Adviser Secret Key</span>
+              </div>
+              <p className="mt-1 text-xs text-zinc-600 leading-relaxed">
+                {secretConfigured === false
+                  ? 'Initial setup: enter the fixed Class Adviser Secret Key (minimum 6 characters) to lock all future adviser registrations.'
+                  : 'Enter the fixed Class Adviser Secret Key to authorize creating a Class Adviser account (required for both Email & Google Sign-In).'}
+              </p>
+              <div className="mt-3 relative">
+                <input
+                  ref={secretInputRef}
+                  type={showSecretKey ? 'text' : 'password'}
+                  required
+                  autoComplete="off"
+                  value={secretKey}
+                  onChange={(e) => setSecretKey(e.target.value)}
+                  placeholder="Enter Class Adviser Secret Key"
+                  className="w-full pl-3 pr-10 py-2 text-sm bg-white border border-zinc-300 rounded-lg focus:outline-none focus:border-zinc-950 font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowSecretKey((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-zinc-500 hover:text-zinc-950"
+                  aria-label={showSecretKey ? 'Hide secret key' : 'Show secret key'}
+                >
+                  {showSecretKey ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
 
             {/* Step 1: Account Credentials */}
             <div>

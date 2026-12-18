@@ -3,9 +3,9 @@
 ## 1. Master Gate & Data Invariants
 
 1. **Zero-Trust Default Deny**: Every unmatched path is denied (`allow read, write: if false;`).
-2. **Verified Authentication**: All authenticated writes require `request.auth != null && request.auth.token.email_verified == true`.
-3. **No Self-Assigned Roles**:
-   - A user may only hold `CLASS_ADVISER` on `/classes/{classId}/members/{uid}` when atomically creating `/classes/{classId}` with `adviserUid == request.auth.uid`.
+2. **Verified Authentication**: All authenticated writes require `request.auth != null` with either `email_verified == true` or password sign-in (`sign_in_provider == 'password'`).
+3. **No Self-Assigned Roles & Class Adviser Secret Key Gate**:
+   - Creating a new `/classes/{classId}` and `CLASS_ADVISER` membership atomically requires a matching non-readable `/adviser_registrations/{classId}` proof whose `keyHash` matches `/system_config/adviser_security` (or atomically initializes `/system_config/adviser_security` + `/system_config/adviser_status` on first-time college setup). `/system_config/adviser_security` and `/adviser_registrations/{classId}` are permanently unreadable by clients (`allow read: if false`).
    - A `STUDENT` or `SUBJECT_FACULTY` member document can only be created when atomically claiming an unclaimed `/account_claims/{claimId}` issued by that class's adviser, matching the exact `role`, `classId`, `recordId`, and `subjectId` stored in the claim.
 4. **Master Gate Revocation**: Every subcollection check verifies the caller is an active (`isActive == true`) member of `/classes/{classId}/members/{uid}`. Deactivating a member immediately revokes access to every subcollection.
 5. **Strict Single-Subject Faculty Isolation**: Subject Faculty can only write attendance sessions, attendance records, assessments, marks, study materials, and assignments where `subjectId == member.subjectId`. Subject Faculty has ZERO read or write access to `fee_records`, `fee_payments`, or `leave_applications`.
@@ -26,3 +26,5 @@
 10. **Client Timestamp Forgery**: Adviser attempts to create a notification with a backdated client timestamp instead of `serverTimestamp()`.
 11. **Leave Status Tampering**: Student attempts to update their own `leave_applications/{id}` to set `status: "APPROVED"`.
 12. **Unscoped List Scraping**: Authenticated user attempts to `list` `/account_claims` or `/users` across the whole database.
+13. **Unauthorized Class Adviser Registration**: Unapproved user attempts to create `/classes/cls_rogue` without a valid Class Adviser Secret Key matching `/system_config/adviser_security`.
+

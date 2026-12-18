@@ -418,12 +418,60 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["classId", "actorUid", "actorRole", "action", "entityType", "entityId", "createdAt"]
+    },
+    "AdviserSecurityConfig": {
+      "title": "AdviserSecurityConfig",
+      "description": "Non-readable institutional Class Adviser secret key hash configuration.",
+      "type": "object",
+      "properties": {
+        "keyHash": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "previousKeyHash": { "type": "string", "maxLength": 128 },
+        "updatedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByClassId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["keyHash", "previousKeyHash", "updatedByUid", "updatedByClassId", "createdAt", "updatedAt"]
+    },
+    "AdviserSecurityStatus": {
+      "title": "AdviserSecurityStatus",
+      "description": "Non-secret status indicator showing whether the institutional Class Adviser secret key is configured.",
+      "type": "object",
+      "properties": {
+        "isConfigured": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["isConfigured", "updatedAt"]
+    },
+    "AdviserRegistrationProof": {
+      "title": "AdviserRegistrationProof",
+      "description": "Write-only atomic verification proof matching the Class Adviser secret key during class creation.",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adviserUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "keyHash": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["classId", "adviserUid", "keyHash", "createdAt"]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
       "description": "Private user account profile keyed by Firebase Auth UID."
+    },
+    "/system_config/adviser_security": {
+      "schema": { "$ref": "#/entities/AdviserSecurityConfig" },
+      "description": "Non-readable institutional Class Adviser secret key hash document."
+    },
+    "/system_config/adviser_status": {
+      "schema": { "$ref": "#/entities/AdviserSecurityStatus" },
+      "description": "Verified-user status flag indicating whether a Class Adviser secret key has been set."
+    },
+    "/adviser_registrations/{classId}": {
+      "schema": { "$ref": "#/entities/AdviserRegistrationProof" },
+      "description": "Non-readable write-once proof validating the Class Adviser secret key upon class registration."
     },
     "/account_claims/{claimId}": {
       "schema": { "$ref": "#/entities/AccountClaim" },

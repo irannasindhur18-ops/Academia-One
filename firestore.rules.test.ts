@@ -119,4 +119,13 @@ export const DIRTY_DOZEN_TESTS: SecurityTestCase[] = [
     path: '/account_claims',
     expected: 'PERMISSION_DENIED',
   },
+  {
+    id: 13,
+    name: 'Class Adviser Registration Without Valid Secret Key',
+    actorRole: 'CLASS_ADVISER',
+    operation: 'create',
+    path: '/classes/cls_rogue',
+    payload: { name: 'Unauthorized Class', adviserUid: 'rogue_uid' },
+    expected: 'PERMISSION_DENIED',
+  },
 ];
